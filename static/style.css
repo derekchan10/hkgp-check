@@ -244,32 +244,43 @@ h1 {
 }
 .nav-link-top:hover { background: #0d6efd; color: #fff; }
 
-/* 两个工具页面共用的工作台横幅 */
+.tool-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "switch promo" "title title" "content content";
+    align-items: start;
+    column-gap: 8px;
+}
+.tool-switch { grid-area: switch; align-self: center; }
+.tool-switch .nav-link-top { margin-bottom: 0; }
+.tool-page h1 { grid-area: title; margin-top: 12px; }
+.tool-content { grid-area: content; min-width: 0; }
+
 .workbench-banner {
+    grid-area: promo;
     position: relative;
-    max-width: 660px;
-    margin: 0 auto 24px;
+    min-width: 0;
     border-radius: 12px;
     background: #173958;
     color: #fff;
 }
+.workbench-banner[hidden] { display: none; }
 .workbench-banner-link {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 116px;
-    padding: 22px 44px 22px 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 26px 14px 16px;
     border-radius: inherit;
-    background: linear-gradient(100deg, #102d4d 3%, rgba(17, 47, 81, .97) 42%, rgba(17, 47, 81, .48) 78%, rgba(17, 47, 81, .32)),
+    background: linear-gradient(130deg, #102d4d, rgba(17, 47, 81, .88) 55%, rgba(17, 47, 81, .54)),
         url("workbench-harbour.webp") center 55% / cover;
     color: inherit;
     text-decoration: none;
 }
 .workbench-banner-link:hover { color: #fff; }
 .workbench-banner-copy { display: grid; gap: 5px; }
-.workbench-banner-copy strong { font-size: 1.35rem; line-height: 1.25; }
-.workbench-banner-copy > span { max-width: 25em; color: #edf4fd; font-size: .875rem; line-height: 1.6; }
+.workbench-banner-copy strong { font-size: 1.125rem; line-height: 1.25; }
+.workbench-banner-copy > span { color: #edf4fd; font-size: .8125rem; line-height: 1.6; }
 .workbench-banner-cta {
     flex-shrink: 0;
     padding: 6px 12px;
@@ -295,15 +306,42 @@ h1 {
 }
 .workbench-banner-close:hover { background: #102d4d; }
 .workbench-banner :focus-visible { outline: 3px solid #86bcff; outline-offset: 2px; }
-@media (max-width: 540px) {
-    .workbench-banner { margin-bottom: 16px; }
-    .workbench-banner-link {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 14px 38px 14px 16px;
+@media (min-width: 992px) {
+    .tool-page {
+        --content-width: 450px;
+        max-width: 1200px;
+        grid-template-columns: minmax(0, 1fr) var(--content-width) minmax(0, 1fr);
+        grid-template-areas: "switch switch switch" ". title ." ". content promo";
+        column-gap: 16px;
     }
-    .workbench-banner-copy strong { font-size: 1.125rem; }
-    .workbench-banner-cta { padding: 0; background: transparent; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .stats-page { --content-width: 600px; }
+    .tool-switch { width: min(100%, 876px); justify-self: center; }
+    .match-page .tool-switch { text-align: right; }
+    .tool-content { margin-inline: 0; }
+    .tool-content > div { width: 100%; margin-left: 0; }
+    .workbench-banner { width: min(100%, 204px); }
+}
+@media (max-width: 991.98px) {
+    .workbench-banner {
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+        background: #edf3f8;
+        color: #25496b;
+    }
+    .workbench-banner-link {
+        min-height: 40px;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 4px 6px 9px;
+        background: transparent;
+    }
+    .workbench-banner-copy strong { font-size: .8125rem; }
+    .workbench-banner-copy > span, .workbench-banner-cta-label { display: none; }
+    .workbench-banner-cta { padding: 0; background: transparent; color: inherit; }
+    .workbench-banner-link:hover { color: #123f76; text-decoration: underline; }
     .workbench-banner-link:hover .workbench-banner-cta { background: transparent; }
+    .workbench-banner-close { position: static; width: 30px; height: 40px; border-radius: 6px; color: inherit; font-size: 18px; }
+    .workbench-banner-close:hover { background: #dce8f3; }
 }
