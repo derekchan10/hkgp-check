@@ -68,6 +68,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
+                    if (typeof XLSX === 'undefined') {
+                        throw new Error('Excel 解析库未加载，请刷新页面后重试');
+                    }
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
                     const worksheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -100,6 +103,9 @@ document.addEventListener('DOMContentLoaded', function() {
             return nameStr.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, targetLength);
         } else {
             // 中文名：逐字转拼音，优先使用特殊映射
+            if (typeof pinyinPro === 'undefined' || typeof pinyinPro.pinyin !== 'function') {
+                throw new Error('拼音转换库未加载，请刷新页面后重试');
+            }
             let result = '';
             for (const char of nameStr) {
                 if (SPECIAL_PINYIN[char] !== undefined) {
