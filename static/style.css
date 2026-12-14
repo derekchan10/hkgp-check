@@ -321,6 +321,7 @@ h1 {
 .workbench-banner a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .workbench-banner button {
     position: absolute;
+    z-index: 2;
     top: 6px;
     right: 6px;
     width: 32px;
