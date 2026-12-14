@@ -309,20 +309,6 @@ h1 {
     text-decoration: none;
 }
 .workbench-banner a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.workbench-banner button {
-    position: absolute;
-    z-index: 2;
-    top: 6px;
-    right: 6px;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 50%;
-    background: #f5faffc9;
-    color: #244e76;
-    font: 20px/1 sans-serif;
-}
-.workbench-banner button:hover { background: #fff; }
 .workbench-banner :focus-visible { outline: 2px solid #095bbd; outline-offset: 2px; }
 @container (max-width: 350px) {
     .workbench-banner p span { display: block; }
