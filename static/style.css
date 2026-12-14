@@ -243,3 +243,70 @@ h1 {
     font-size: 13px;
 }
 .nav-link-top:hover { background: #0d6efd; color: #fff; }
+
+.workbench-banner {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: 16px;
+    padding: 16px 18px 8px;
+    border: 1px solid #d0e3f8;
+    border-radius: 10px;
+    background: #edf6ff;
+    color: #123b69;
+}
+.workbench-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 61%;
+    background: linear-gradient(#78baff4d, #509cfa26), url("workbench-harbour.webp") center 54% / cover;
+    opacity: .7;
+    mask-image: linear-gradient(100deg, transparent 9%, #0002 37%, #000 96%);
+}
+.workbench-banner strong {
+    display: block;
+    font-size: 1.125rem;
+    line-height: 1.4;
+}
+.workbench-banner p {
+    margin: 4px 0 0;
+    color: #365978;
+    font-size: .875rem;
+    line-height: 1.65;
+}
+.workbench-banner p span { display: inline-block; }
+.workbench-banner a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    color: #095bbd;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.workbench-banner a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.workbench-banner button {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: #f5faffc9;
+    color: #244e76;
+    font: 20px/1 sans-serif;
+}
+.workbench-banner button:hover { background: #fff; }
+.workbench-banner :focus-visible { outline: 2px solid #095bbd; outline-offset: 2px; }
+@container (max-width: 350px) {
+    .workbench-banner p span { display: block; }
+}
+@media (max-width: 420px) {
+    .workbench-banner { padding: 12px 14px 4px; }
+    .workbench-banner a { min-height: 42px; }
+}
