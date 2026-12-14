@@ -1,5 +1,11 @@
-document.addEventListener('DOMContentLoaded', function() {
+(function() {
     const matchForm = document.getElementById('matchForm');
+    // A slow first request can finish after the user has already retried.
+    if (matchForm.dataset.ready) return;
+    const accountInput = document.getElementById('accountFile');
+    const resultInput = document.getElementById('resultFile');
+    const submitBtn = matchForm.querySelector('button[type="submit"]');
+    const matchError = document.getElementById('matchError');
     const resultSection = document.getElementById('resultSection');
     const resultTable = document.getElementById('resultTable');
     const summarySection = document.getElementById('summarySection');
@@ -104,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             // 中文名：逐字转拼音，优先使用特殊映射
             if (typeof pinyinPro === 'undefined' || typeof pinyinPro.pinyin !== 'function') {
-                throw new Error('拼音转换库未加载，请刷新页面后重试');
+                throw new Error('拼音转换库未加载，请重新加载工具后再比对。');
             }
             let result = '';
             for (const char of nameStr) {
@@ -286,19 +292,36 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ── 表单提交：本地处理，无需上传 ────────────────────────────────────
 
+    function showError(message) {
+        if (!matchError) return alert(message);
+        matchError.textContent = message;
+        matchError.hidden = false;
+        matchError.scrollIntoView({ block: 'nearest' });
+    }
+
+    matchForm.addEventListener('change', function() {
+        currentResults = null;
+        resultSection.style.display = 'none';
+        if (matchError && !submitBtn.disabled) matchError.hidden = true;
+    });
+
     matchForm.addEventListener('submit', async function(e) {
         e.preventDefault();
+        if (submitBtn.disabled) return;
 
-        const accountFile = document.getElementById('accountFile').files[0];
-        const resultFile = document.getElementById('resultFile').files[0];
+        const accountFile = accountInput.files[0];
+        const resultFile = resultInput.files[0];
 
-        if (!accountFile) { alert('请选择账号文件'); return; }
-        if (!resultFile) { alert('请选择中签结果文件'); return; }
+        if (!accountFile) return showError('请选择账号文件');
+        if (!resultFile) return showError('请选择中签结果文件');
 
-        const submitBtn = matchForm.querySelector('button[type="submit"]');
+        if (matchError) matchError.hidden = true;
+        resultSection.style.display = 'none';
+        currentResults = null;
         const originalBtnText = submitBtn.innerHTML;
         submitBtn.innerHTML = '<span class="loading"></span>处理中...';
         submitBtn.disabled = true;
+        accountInput.disabled = resultInput.disabled = true;
 
         try {
             // 并行读取两个文件
@@ -310,10 +333,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = matchData(accountRows, resultRows);
             renderResults(data);
         } catch (error) {
-            alert('处理出错: ' + error.message);
+            showError(error.message || '比对失败，请检查两个 Excel 文件的格式。');
         } finally {
             submitBtn.innerHTML = originalBtnText;
             submitBtn.disabled = false;
+            accountInput.disabled = resultInput.disabled = false;
         }
     });
-});
+    matchForm.dataset.ready = 'true';
+})();

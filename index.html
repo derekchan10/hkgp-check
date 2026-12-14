@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>中签结果比对工具</title>
     <link rel="stylesheet" href="static/vendor/bootstrap-5.1.3.min.css">
-    <link rel="stylesheet" href="static/style.css?v=20261214-6">
+    <link rel="stylesheet" href="static/style.css?v=20261214-7">
 </head>
 <body>
     <div class="container mt-5">
@@ -16,20 +16,22 @@
 
         <div class="row">
             <div class="col-md-6 offset-md-3">
-                <aside class="workbench-banner" aria-label="工作台推广">
-                    <strong>给经常打新的你</strong>
-                    <p>少一点重复操作，<span>多一点时间研究新股。</span></p>
-                    <ul class="workbench-features">
-                        <li>批量认购</li>
-                        <li>免费查余额</li>
-                        <li>持仓汇总</li>
-                    </ul>
-                    <a class="stretched-link" href="https://huili.dcdddd.com/" target="_blank" rel="noopener noreferrer">了解更多 <span aria-hidden="true">↗</span></a>
+                <aside aria-label="工作台推广">
+                    <a class="workbench-banner" href="https://huili.dcdddd.com/" target="_blank" rel="noopener noreferrer">
+                        <strong>给经常打新的你</strong>
+                        <p>少一点重复操作，<span>多一点时间研究新股。</span></p>
+                        <ul class="workbench-features">
+                            <li>批量认购</li>
+                            <li>免费查余额</li>
+                            <li>持仓汇总</li>
+                        </ul>
+                        <span class="workbench-more">了解更多 <span aria-hidden="true">↗</span></span>
+                    </a>
                 </aside>
 
                 <div class="card">
                     <div class="card-body">
-                        <form id="matchForm">
+                        <form id="matchForm" novalidate>
                             <div class="mb-3">
                                 <label for="accountFile" class="form-label">账号文件（必须是辉立李总名下客户）</label>
                                 <input type="file" class="form-control" id="accountFile" accept=".xlsx,.xls" required>
@@ -48,9 +50,12 @@
                             </div>
 
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary">开始比对</button>
+                                <button type="submit" class="btn btn-primary" disabled>正在加载比对工具…</button>
                             </div>
                         </form>
+                        <div id="matchError" class="alert alert-danger mt-3 mb-0" role="alert" hidden></div>
+                        <button type="button" class="btn btn-outline-primary mt-2" id="retryLoad" hidden>重新加载工具</button>
+                        <noscript>请启用 JavaScript 后使用本地比对工具。</noscript>
                     </div>
                 </div>
 
@@ -110,11 +115,54 @@
         </div>
     </div>
 
-    <script src="static/vendor/bootstrap-5.1.3.bundle.min.js"></script>
-    <!-- Excel 解析库 -->
-    <script src="static/vendor/xlsx.full.min.js"></script>
-    <!-- 中文转拼音库 -->
-    <script src="static/vendor/pinyin-pro-3.29.5.min.js"></script>
-    <script src="static/script.js?v=20261211"></script>
+    <script>
+    (function () {
+        const form = document.getElementById('matchForm');
+        const submit = form.querySelector('[type="submit"]');
+        const retry = document.getElementById('retryLoad');
+        const error = document.getElementById('matchError');
+        const scripts = [
+            { name: 'Excel 解析库', src: 'static/vendor/xlsx.full.min.js', ready: () => window.XLSX && XLSX.read },
+            { name: '拼音转换库', src: 'static/vendor/pinyin-pro-3.29.5.min.js', ready: () => window.pinyinPro && pinyinPro.pinyin, optional: true },
+            { name: '比对程序', src: 'static/script.js?v=20261214', ready: () => form.dataset.ready }
+        ];
+
+        function loadScript(part, retrying) {
+            return new Promise(resolve => {
+                const script = document.createElement('script');
+                const url = new URL(part.src, document.baseURI);
+                if (retrying) url.searchParams.set('retry', Date.now());
+                const timer = setTimeout(finish, 15000);
+                function finish() {
+                    clearTimeout(timer);
+                    script.onload = script.onerror = null;
+                    script.remove();
+                    resolve();
+                }
+                script.onload = script.onerror = finish;
+                script.src = url.href;
+                document.head.appendChild(script);
+            });
+        }
+
+        async function prepare(retrying = false) {
+            retry.hidden = error.hidden = true;
+            submit.disabled = true;
+            submit.textContent = '正在加载比对工具…';
+            await Promise.all(scripts.filter(part => !part.ready()).map(part => loadScript(part, retrying)));
+            const missing = scripts.filter(part => !part.ready());
+            submit.disabled = missing.some(part => !part.optional);
+            submit.textContent = '开始比对';
+            if (missing.length) {
+                const names = missing.map(part => part.name).join('、');
+                error.textContent = names + '加载失败，请检查网络后重试。已选文件会保留。';
+                retry.hidden = error.hidden = false;
+            }
+        }
+
+        retry.addEventListener('click', () => prepare(true));
+        prepare();
+    })();
+    </script>
 </body>
 </html>
