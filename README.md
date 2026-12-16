@@ -39,3 +39,5 @@
 ## 本地运行
 
 直接用浏览器打开 `index.html` 即可，无需任何安装。
+
+比对页的源文件是 `templates/match.html`。修改模板、`static/script.js` 或 Excel、拼音库后，运行 `node scripts/build-index.mjs`，将生成的 `index.html` 一并提交。首页内嵌这三个脚本，初始化失败时可在原页重新加载缺失的组件。
